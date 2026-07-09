@@ -27,3 +27,7 @@
 1.0.11:
     - Eleventh version of DevNotify
     - Widens twilio/sdk constraint to allow 7.x and 8.x alongside 6.x
+1.0.12:
+    - Twelfth version of DevNotify
+    - Fixes Twilio credentials being passed as booleans due to operator precedence
+    - Fixes phone numbers containing spaces or dots being sent to Twilio malformed

@@ -93,13 +93,12 @@ class NotificationManager
 
         // send sms if enabled
         if (Settings::get('enable_sms_notifications')) {
-            if (
-                $sid = Settings::get('twilio_sid') &&
-                $token = Settings::get('twilio_token') &&
-                $number = Settings::get('twilio_number')
-            ) {
-                $number = str_replace('(','',str_replace(')','',str_replace('-','',str_replace('+1','',$number))));
-                $twilio = new TwilioClient($sid = Settings::get('twilio_sid'), $token = Settings::get('twilio_token'));
+            $sid   = Settings::get('twilio_sid');
+            $token = Settings::get('twilio_token');
+            $from  = self::normalizePhoneNumber(Settings::get('twilio_number'));
+
+            if ($sid && $token && $from) {
+                $twilio = new TwilioClient($sid, $token);
                 if (Settings::get('prefix_application_name_to_notification')) {
                     if ($app_name = Config::get('app.name')) {
                         $content = $app_name.': '.$content;
@@ -107,12 +106,12 @@ class NotificationManager
                 }
                 foreach ($admins as $admin_id) {
                     if ($admin = User::find($admin_id)) {
-                        if (null != $admin->albrightlabs_devnotify_phone) {
-                            $to = str_replace('(','',str_replace(')','',str_replace('-','',str_replace('+1','',$admin->albrightlabs_devnotify_phone))));
-                            $message = $twilio->messages->create(
-                                '+1'.$to,
+                        $to = self::normalizePhoneNumber($admin->albrightlabs_devnotify_phone);
+                        if (null != $to) {
+                            $twilio->messages->create(
+                                $to,
                                 [
-                                    'from' => '+1'.$number,
+                                    'from' => $from,
                                     'body' => $content,
                                 ]
                             );
@@ -122,5 +121,28 @@ class NotificationManager
             }
         }
 
+    }
+
+    /**
+     * Normalizes a North American phone number to the E.164 form Twilio expects,
+     * e.g. "(555) 867-5309" becomes "+15558675309".
+     *
+     * Returns null when the value does not yield a usable 10-digit number, so
+     * callers can skip it rather than hand Twilio something it will reject.
+     */
+    protected static function normalizePhoneNumber($value)
+    {
+        $digits = preg_replace('/\D/', '', (string) $value);
+
+        // Tolerate a leading country code, with or without the "+".
+        if (strlen($digits) === 11 && substr($digits, 0, 1) === '1') {
+            $digits = substr($digits, 1);
+        }
+
+        if (strlen($digits) !== 10) {
+            return null;
+        }
+
+        return '+1'.$digits;
     }
 }
