@@ -24,3 +24,6 @@
     - Ninth version of DevNotify
 1.0.10:
     - Tenth version of DevNotify
+1.0.11:
+    - Eleventh version of DevNotify
+    - Widens twilio/sdk constraint to allow 7.x and 8.x alongside 6.x
