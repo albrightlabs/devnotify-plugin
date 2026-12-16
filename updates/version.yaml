@@ -31,3 +31,6 @@
     - Twelfth version of DevNotify
     - Fixes Twilio credentials being passed as booleans due to operator precedence
     - Fixes phone numbers containing spaces or dots being sent to Twilio malformed
+1.0.13:
+    - Thirteenth version of DevNotify
+    - Requires composer/installers ^2.4 (fixes deploys blocked by security advisory PKSA-34nn-8jjm-w4x3 / GHSA-cq4x-wmwc-7frq)

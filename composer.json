@@ -3,7 +3,7 @@
     "type": "october-plugin",
     "description": "Provides the ability to notify developers of error logs via email or SMS.",
     "require": {
-        "composer/installers": "~1.0",
+        "composer/installers": "^2.4",
         "october/system": ">=2.0",
         "twilio/sdk": "^6.37 || ^7.0 || ^8.0"
     }
